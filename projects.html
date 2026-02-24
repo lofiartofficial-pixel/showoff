@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Chen — Projects</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0f0f;--paper:#f7f5f0;--accent:#1a56db;--muted:#6b6b6b;--border:#e0ddd8;--white:#fff;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden;}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 5%;background:rgba(247,245,240,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--ink);text-decoration:none;}
+.nav-links{display:flex;gap:1.8rem;list-style:none;}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;transition:color .2s;padding-bottom:2px;border-bottom:2px solid transparent;}
+.nav-links a:hover{color:var(--ink);}
+.nav-links a.active{color:var(--ink);border-bottom-color:var(--accent);}
+.nav-toggle{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--ink);}
+
+/* HERO */
+.page-hero{padding:8rem 5% 3rem;border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:#eef2ff;padding:.3rem .8rem;border-radius:2rem;margin-bottom:1rem;}
+.page-hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.2rem,4vw,3.2rem);line-height:1.15;margin-bottom:.75rem;}
+.page-hero p{color:var(--muted);font-size:1rem;max-width:460px;}
+
+/* FILTERS */
+.filters-bar{padding:1.5rem 5%;position:sticky;top:64px;z-index:100;background:rgba(247,245,240,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;}
+.filter-btn{padding:.42rem .95rem;border-radius:2rem;border:1.5px solid var(--border);background:white;color:var(--muted);font-size:.77rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover{border-color:var(--accent);color:var(--accent);}
+.filter-btn.active{background:var(--ink);color:white;border-color:var(--ink);}
+.results-count{margin-left:auto;font-size:.8rem;color:var(--muted);}
+
+/* GRID */
+.projects-main{padding:2.5rem 5% 4rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+
+/* PROJECT CARD */
+.proj-card{background:white;border:1px solid var(--border);border-radius:1.2rem;overflow:hidden;transition:box-shadow .25s,transform .25s;cursor:pointer;display:flex;flex-direction:column;}
+.proj-card:hover{box-shadow:0 14px 44px rgba(0,0,0,.09);transform:translateY(-4px);}
+.proj-card.hidden{display:none;}
+.proj-thumb{height:160px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;flex-shrink:0;}
+.proj-thumb-tag{position:absolute;top:.75rem;right:.75rem;font-size:.68rem;font-weight:700;padding:.25rem .65rem;border-radius:2rem;background:rgba(255,255,255,.9);color:var(--ink);}
+.proj-body{padding:1.4rem;display:flex;flex-direction:column;flex:1;}
+.proj-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.75rem;}
+.tag{font-size:.68rem;font-weight:600;padding:.2rem .6rem;border-radius:2rem;background:#eef2ff;color:var(--accent);}
+.tag.g{background:#f0fdf4;color:#16a34a;}.tag.p{background:#f5f3ff;color:#7c3aed;}.tag.o{background:#fff7ed;color:#c2410c;}
+.proj-body h4{font-size:1rem;font-weight:600;margin-bottom:.5rem;line-height:1.3;}
+.proj-body p{font-size:.83rem;color:var(--muted);line-height:1.65;margin-bottom:1rem;flex:1;}
+.proj-footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto;}
+.proj-links{display:flex;gap:.75rem;}
+.proj-link{font-size:.8rem;font-weight:600;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:.3rem;padding:.3rem .7rem;border-radius:.35rem;border:1.5px solid #eef2ff;background:#eef2ff;transition:all .2s;}
+.proj-link:hover{background:var(--accent);color:white;border-color:var(--accent);}
+.proj-link.ghost{background:transparent;color:var(--muted);border-color:var(--border);}
+.proj-link.ghost:hover{background:var(--ink);color:white;border-color:var(--ink);}
+.proj-year{font-size:.75rem;color:var(--muted);}
+
+/* FEATURED CARD (wide) */
+.proj-card.featured{grid-column:span 2;}
+.proj-card.featured .proj-thumb{height:220px;}
+
+/* NO RESULTS */
+.no-results{display:none;text-align:center;padding:5rem 2rem;color:var(--muted);grid-column:1/-1;}
+.no-results.show{display:block;}
+.no-results .emoji{font-size:2.5rem;display:block;margin-bottom:1rem;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:1.5rem;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:1.5rem;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.2);animation:modalIn .25s ease;}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.modal-thumb{height:200px;display:flex;align-items:center;justify-content:center;font-size:4rem;border-radius:1.5rem 1.5rem 0 0;}
+.modal-body{padding:2rem;}
+.modal-body h2{font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:.5rem;}
+.modal-body .proj-tags{margin-bottom:1rem;}
+.modal-desc{font-size:.9rem;color:var(--muted);line-height:1.75;margin-bottom:1.5rem;}
+.modal-highlights{background:#f7f5f0;border-radius:.75rem;padding:1.2rem;margin-bottom:1.5rem;}
+.modal-highlights h4{font-size:.8rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;}
+.modal-highlights ul{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
+.modal-highlights li{font-size:.88rem;display:flex;align-items:flex-start;gap:.5rem;}
+.modal-highlights li::before{content:'→';color:var(--accent);flex-shrink:0;}
+.modal-actions{display:flex;gap:.75rem;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:.4rem;font-size:.88rem;font-weight:600;text-decoration:none;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-dark{background:var(--ink);color:white;}
+.btn-dark:hover{background:#222;}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--ink);}
+.modal-close{position:absolute;top:1rem;right:1rem;background:white;border:1px solid var(--border);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;}
+.modal{position:relative;}
+
+footer{text-align:center;padding:2rem 5%;font-size:.8rem;color:var(--muted);border-top:1px solid var(--border);}
+footer a{color:var(--accent);text-decoration:none;}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s;}
+.reveal.visible{opacity:1;transform:none;}
+
+@media(max-width:900px){.projects-main{grid-template-columns:1fr 1fr;}.proj-card.featured{grid-column:span 1;}}
+@media(max-width:600px){
+  .projects-main{grid-template-columns:1fr;}
+  .nav-links{display:none;flex-direction:column;position:fixed;top:65px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--border);padding:1.5rem 5%;gap:1rem;}
+  .nav-links.open{display:flex;}
+  .nav-toggle{display:block;}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">Alex Chen</a>
+  <button class="nav-toggle" onclick="toggleMenu()">☰</button>
+  <ul class="nav-links" id="navMenu">
+    <li><a href="index.html" id="nav-home">Home</a></li>
+    <li><a href="skills.html" id="nav-skills">Skills</a></li>
+    <li><a href="projects.html" id="nav-projects">Projects</a></li>
+    <li><a href="contact.html" id="nav-contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero reveal">
+  <div class="hero-badge">🚀 My Work</div>
+  <h1>Projects</h1>
+  <p>A collection of things I've built — from side projects to production systems serving thousands of users.</p>
+</div>
+
+<div class="filters-bar">
+  <button class="filter-btn active" data-filter="all" onclick="setFilter(this)">All</button>
+  <button class="filter-btn" data-filter="fullstack" onclick="setFilter(this)">Full Stack</button>
+  <button class="filter-btn" data-filter="frontend" onclick="setFilter(this)">Frontend</button>
+  <button class="filter-btn" data-filter="backend" onclick="setFilter(this)">Backend</button>
+  <button class="filter-btn" data-filter="ai" onclick="setFilter(this)">AI / ML</button>
+  <button class="filter-btn" data-filter="mobile" onclick="setFilter(this)">Mobile</button>
+  <span class="results-count" id="resultsCount">6 projects</span>
+</div>
+
+<div class="projects-main" id="projectsGrid">
+
+  <div class="proj-card featured reveal" data-cat="fullstack ai" onclick="openModal('analytics')">
+    <div class="proj-thumb" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);">
+      📊<span class="proj-thumb-tag">⭐ Featured</span>
+    </div>
+    <div class="proj-body">
+      <div class="proj-tags"><span class="tag">React</span><span class="tag g">Node.js</span><span class="tag p">PostgreSQL</span><span class="tag o">AWS</span></div>
+      <h4>Analytics Dashboard Platform</h4>
+      <p>Real-time data visualization platform serving 10,000+ daily active users. Built with React, Node.js, and PostgreSQL with sub-100ms query performance using intelligent caching.</p>
+      <div class="proj-footer">
+        <div class="proj-links">
+          <a href="#" class="proj-link" onclick="event.stopPropagation()">↗ Live</a>
+          <a href="#" class="proj-link ghost" onclick="event.stopPropagation()">⌥ Code</a>
+        </div>
+        <span class="proj-year">2023</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="proj-card reveal" data-cat="ai fullstack" onclick="openModal('aitask')">
+    <div class="proj-thumb" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);">🤖</div>
+    <div class="proj-body">
+      <div class="proj-tags"><span class="tag">Next.js</span><span class="tag g">Python</span><span class="tag p">Redis</span></div>
+      <h4>AI Task Manager</h4>
+      <p>Smart productivity app with LLM-powered task categorization and priority scoring. Reached 8k users in first month post-launch.</p>
+      <div class="proj-footer">
+        <div class="proj-links"><a href="#" class="proj-link" onclick="event.stopPropagation()">↗ Live</a><a href="#" class="proj-link ghost" onclick="event.stopPropagation()">⌥ Code</a></div>
+        <span class="proj-year">2024</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="proj-card reveal" data-cat="fullstack" onclick="openModal('ecom')">
+    <div class="proj-thumb" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);">🛒</div>
+    <div class="proj-body">
+      <div class="proj-tags"><span class="tag">Vue.js</span><span class="tag g">Go</span><span class="tag p">MongoDB</span></div>
+      <h4>E-Commerce Platform</h4>
+      <p>Multi-vendor online store with Stripe payments, inventory management, and a real-time order tracking system.</p>
+      <div class="proj-footer">
+        <div class="proj-links"><a href="#" class="proj-link" onclick="event.stopPropagation()">↗ Live</a><a href="#" class="proj-link ghost" onclick="event.stopPropagation()">⌥ Code</a></div>
+        <span class="proj-year">2022</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="proj-card reveal" data-cat="mobile" onclick="openModal('fitness')">
+    <div class="proj-thumb" style="background:linear-gradient(135deg,#fef2f2,#fecaca);">💪</div>
+    <div class="proj-body">
+      <div class="proj-tags"><span class="tag">React Native</span><span class="tag g">Node.js</span><span class="tag">Expo</span></div>
+      <h4>FitTrack Mobile App</h4>
+      <p>Cross-platform fitness tracker with workout logging, progress charts, and social sharing. 4.8★ on App Store with 15k+ downloads.</p>
+      <div class="proj-footer">
+        <div class="proj-links"><a href="#" class="proj-link" onclick="event.stopPropagation()">↗ App Store</a></div>
+        <span class="proj-year">2023</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="proj-card reveal" data-cat="backend ai" onclick="openModal('devtool')">
+    <div class="proj-thumb" style="background:linear-gradient(135deg,#f0fdfa,#ccfbf1);">⚡</div>
+    <div class="proj-body">
+      <div class="proj-tags"><span class="tag g">Go</span><span class="tag">TypeScript</span><span class="tag o">Docker</span></div>
+      <h4>DevOps CLI Tool</h4>
+      <p>Open-source CLI for automated deployment pipelines. Integrates with GitHub, AWS, and Vercel. 500+ GitHub stars.</p>
+      <div class="proj-footer">
+        <div class="proj-links"><a href="#" class="proj-link ghost" onclick="event.stopPropagation()">⌥ GitHub</a></div>
+        <span class="proj-year">2024</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="proj-card reveal" data-cat="frontend" onclick="openModal('design')">
+    <div class="proj-thumb" style="background:linear-gradient(135deg,#fff7ed,#fed7aa);">🎨</div>
+    <div class="proj-body">
+      <div class="proj-tags"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag p">Storybook</span></div>
+      <h4>UI Component Library</h4>
+      <p>Accessible, themeable component library built with React and TypeScript. Used across 3 internal products at TechCorp.</p>
+      <div class="proj-footer">
+        <div class="proj-links"><a href="#" class="proj-link" onclick="event.stopPropagation()">↗ Docs</a><a href="#" class="proj-link ghost" onclick="event.stopPropagation()">⌥ Code</a></div>
+        <span class="proj-year">2023</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-results" id="noResults">
+    <span class="emoji">🚀</span>
+    <strong style="display:block;margin-bottom:.5rem;">No projects in this category</strong>
+    <p>Try a different filter or <button onclick="setFilter(document.querySelector('[data-filter=all]'))" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:inherit;font-family:inherit;text-decoration:underline;">view all projects</button>.</p>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-thumb" id="modalThumb"></div>
+    <div class="modal-body">
+      <h2 id="modalTitle"></h2>
+      <div class="proj-tags" id="modalTags"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-highlights">
+        <h4>Highlights</h4>
+        <ul id="modalHighlights"></ul>
+      </div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+</div>
+
+<footer>← <a href="index.html">Back to Home</a> &nbsp;·&nbsp; © 2025 Alex Chen</footer>
+
+<script>
+const projects = {
+  analytics:{thumb:'📊',bg:'linear-gradient(135deg,#eff6ff,#dbeafe)',title:'Analytics Dashboard Platform',tags:[{l:'React',c:''},{l:'Node.js',c:'g'},{l:'PostgreSQL',c:'p'},{l:'AWS',c:'o'},{l:'Redis',c:'p'}],desc:'A real-time data visualization platform built to handle 10,000+ daily active users. The system uses a React frontend with custom charting components, a Node.js API layer, and PostgreSQL with optimized indexes achieving sub-100ms response times. Redis caching reduces database load by 70%.',highlights:['Serves 10,000+ DAU with 99.9% uptime','Sub-100ms average query performance','70% DB load reduction via Redis caching','Custom reusable chart component library'],live:'#',code:'#'},
+  aitask:{thumb:'🤖',bg:'linear-gradient(135deg,#f5f3ff,#ede9fe)',title:'AI Task Manager',tags:[{l:'Next.js',c:''},{l:'Python',c:'g'},{l:'Redis',c:'p'},{l:'OpenAI',c:''}],desc:'A productivity app that uses GPT-4 to automatically categorize tasks, estimate time, and suggest priorities. Built with Next.js for the frontend and a Python FastAPI backend. Reached 8,000 users within the first month of launch.',highlights:['8,000 users in first month','GPT-4 powered task analysis & prioritization','Real-time sync with Socket.io','Available on web and mobile (PWA)'],live:'#',code:'#'},
+  ecom:{thumb:'🛒',bg:'linear-gradient(135deg,#f0fdf4,#dcfce7)',title:'E-Commerce Platform',tags:[{l:'Vue.js',c:''},{l:'Go',c:'g'},{l:'MongoDB',c:'p'},{l:'Stripe',c:''}],desc:'A full-featured multi-vendor e-commerce platform with real-time inventory management, Stripe payment processing, and a vendor dashboard. Supports multiple storefronts from a single backend.',highlights:['Multi-vendor architecture','Stripe payment + subscription support','Real-time inventory with WebSockets','Vendor analytics dashboard'],live:'#',code:'#'},
+  fitness:{thumb:'💪',bg:'linear-gradient(135deg,#fef2f2,#fecaca)',title:'FitTrack Mobile App',tags:[{l:'React Native',c:''},{l:'Node.js',c:'g'},{l:'Expo',c:''},{l:'MongoDB',c:'p'}],desc:'A cross-platform fitness tracking app built with React Native and Expo. Features workout logging, progress charts, social features, and personalized recommendations based on workout history.',highlights:['4.8★ rating, 15,000+ downloads','iOS and Android from one codebase','Personalized workout recommendations','Social sharing & leaderboards'],live:'#',code:''},
+  devtool:{thumb:'⚡',bg:'linear-gradient(135deg,#f0fdfa,#ccfbf1)',title:'DevOps CLI Tool',tags:[{l:'Go',c:'g'},{l:'TypeScript',c:''},{l:'Docker',c:'o'}],desc:'An open-source command-line tool that automates deployment pipelines for small teams. Integrates natively with GitHub Actions, AWS (EC2, S3, Lambda), and Vercel. Featured in the Golang Weekly newsletter.',highlights:['500+ GitHub stars','Supports AWS, Vercel, and Fly.io','Golang Weekly newsletter feature','Zero-config setup for common stacks'],live:'',code:'#'},
+  design:{thumb:'🎨',bg:'linear-gradient(135deg,#fff7ed,#fed7aa)',title:'UI Component Library',tags:[{l:'React',c:''},{l:'TypeScript',c:''},{l:'Storybook',c:'p'},{l:'WCAG 2.1',c:''}],desc:'A comprehensive, accessible React component library used across three internal products at TechCorp. Built to WCAG 2.1 AA standards with full TypeScript support and a Storybook-powered documentation site.',highlights:['Used in 3 internal TechCorp products','WCAG 2.1 AA accessible throughout','Full TypeScript types & autocomplete','50+ components with Storybook docs'],live:'#',code:'#'},
+};
+function openModal(id){
+  const p=projects[id];if(!p)return;
+  document.getElementById('modalThumb').style.background=p.bg;
+  document.getElementById('modalThumb').textContent=p.thumb;
+  document.getElementById('modalTitle').textContent=p.title;
+  document.getElementById('modalTags').innerHTML=p.tags.map(t=>`<span class="tag ${t.c}">${t.l}</span>`).join('');
+  document.getElementById('modalDesc').textContent=p.desc;
+  document.getElementById('modalHighlights').innerHTML=p.highlights.map(h=>`<li>${h}</li>`).join('');
+  let actions='';
+  if(p.live)actions+=`<a href="${p.live}" class="btn btn-dark" target="_blank">↗ Live Demo</a>`;
+  if(p.code)actions+=`<a href="${p.code}" class="btn btn-ghost" target="_blank">⌥ View Code</a>`;
+  document.getElementById('modalActions').innerHTML=actions;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modalOverlay')&&e.target.className!=='modal-close')return;
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal({target:document.getElementById('modalOverlay')});});
+function setFilter(btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const f=btn.getAttribute('data-filter');
+  const cards=document.querySelectorAll('.proj-card');let count=0;
+  cards.forEach(c=>{
+    const cats=c.getAttribute('data-cat')||'';
+    const show=f==='all'||cats.includes(f);
+    c.classList.toggle('hidden',!show);if(show)count++;
+  });
+  document.getElementById('noResults').classList.toggle('show',count===0);
+  document.getElementById('resultsCount').textContent=`${count} project${count!==1?'s':''}`;
+}
+const page=location.pathname.split('/').pop()||'index.html';
+const nmap={'index.html':'nav-home','skills.html':'nav-skills','projects.html':'nav-projects','contact.html':'nav-contact'};
+if(nmap[page]){const el=document.getElementById(nmap[page]);if(el)el.classList.add('active');}
+function toggleMenu(){document.getElementById('navMenu').classList.toggle('open');}
+const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*80);}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
